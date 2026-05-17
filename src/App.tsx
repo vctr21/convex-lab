@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { faker } from "@faker-js/faker";
-import { useMutation } from "convex/react";
+import { useQuery, useMutation } from "convex/react";
 import { api } from "../convex/_generated/api";
 
 // For demo purposes. In a real app, you'd have real user data.
 const NAME = getOrSetFakeName();
 
 export default function App() {
+  const messages = useQuery(api.chat.getMessages);
+
   const sendMessage = useMutation(api.chat.sendMessage);
 
   const [newMessageText, setNewMessageText] = useState("");
@@ -19,6 +21,17 @@ export default function App() {
           Connected as <strong>{NAME}</strong>
         </p>
       </header>
+      
+      {messages?.map((message) => (
+        <article
+          key={message._id}
+          className = {message.user === NAME ? "message-mine" : ""}
+          >
+            <div>{message.user}</div>
+            <p>{message.body}</p>
+          </article>
+      ))}
+
 
       <form
         onSubmit={async (e) => {
